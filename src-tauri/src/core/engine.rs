@@ -18,6 +18,7 @@ use super::watcher::{Watched, Watcher};
 const LIST_INTERVAL: Duration = Duration::from_secs(2);
 /// An expression that backtracks this long is set aside.
 const EXPRESSION_LIMIT: Duration = Duration::from_secs(1);
+const MAX_ABANDONED: usize = 2;
 
 /// What the engine needs from the application around it. Called from the
 /// engine's threads, never with its lock held.
@@ -32,6 +33,7 @@ pub trait Host: Send + Sync + 'static {
 pub struct Engine(Arc<Shared>);
 
 struct Shared {
+    matching: Arc<AtomicUsize>,
     state: Mutex<State>,
     wake: Condvar,
     count: Arc<AtomicUsize>,
@@ -66,6 +68,7 @@ impl Engine {
             count: Arc::new(AtomicUsize::new(0)),
             source,
             host,
+            matching: Arc::new(AtomicUsize::new(0)),
         }));
         for (name, run) in [
             ("watch", Shared::watch as fn(&Arc<Shared>)),
@@ -85,7 +88,7 @@ impl Engine {
         self.change(|state| {
             state.query = query;
             state.list_open = list_open;
-            state.refresh = list_open;
+            state.refresh |= list_open;
             state.republish = true;
         });
     }
@@ -120,6 +123,8 @@ impl Engine {
     pub fn set_preferences(&self, preferences: Preferences) {
         self.change(|state| {
             state.preferences = preferences;
+            // Saving again is asking to try again.
+            state.slow_expressions.clear();
             state.refresh = true;
         });
     }
@@ -147,6 +152,31 @@ impl Engine {
         self.0.wake.notify_all();
         result
     }
+}
+
+/// Counts a matching thread for as long as it lives, a panic included.
+struct Running(Arc<AtomicUsize>);
+
+impl Running {
+    fn new(count: &Arc<AtomicUsize>) -> Self {
+        count.fetch_add(1, Ordering::Relaxed);
+        Self(count.clone())
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
+/// A panic would end the thread, and with it every notification to come.
+fn surviving<T>(what: &str, run: impl FnOnce() -> T) -> Option<T> {
+    let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(run));
+    if result.is_err() {
+        eprintln!("WatchMe: {what} panicked");
+    }
+    result.ok()
 }
 
 impl Shared {
@@ -190,12 +220,13 @@ impl Shared {
             let candidates = state.watcher.ids();
             drop(state);
 
-            let processes = self.source.read();
+            let processes =
+                surviving("reading the processes", || self.source.read()).and_then(Result::ok);
 
             let mut state = self.lock();
             let ended = state
                 .watcher
-                .poll(&candidates, processes.as_deref().ok(), Instant::now());
+                .poll(&candidates, processes.as_deref(), Instant::now());
             if ended.is_empty() {
                 continue;
             }
@@ -206,7 +237,9 @@ impl Shared {
 
             self.wake.notify_all();
             for watched in &ended {
-                self.host.ended(watched, &preferences);
+                surviving("announcing an end", || {
+                    self.host.ended(watched, &preferences)
+                });
             }
             self.host.watching_changed(self.count.clone());
         }
@@ -246,7 +279,8 @@ impl Shared {
     }
 
     fn next_view(&self, last: Option<&View>) -> View {
-        let Ok(processes) = self.source.read() else {
+        let read = surviving("reading the processes", || self.source.read());
+        let Some(Ok(processes)) = read else {
             // The last rows stay on screen, and the status bar says why they
             // are no longer moving.
             let mut view = last.cloned().unwrap_or_else(|| {
@@ -286,18 +320,27 @@ impl Shared {
 
     /// The engine behind expressions has no time limit, so the matching runs
     /// aside and is abandoned when it exceeds ours. An abandoned thread ends
-    /// with the match it is stuck in; its expression is never tried again.
+    /// with the match it is stuck in, which may be never: few are allowed, and
+    /// the expression is not tried again until the preferences are saved.
     fn allowed(&self, processes: &Arc<Vec<ProcessInfo>>, source: &str) -> Option<HashSet<u32>> {
         if self.lock().slow_expressions.contains(source) {
             return None;
         }
         let expression = Prefilter::compile(source).ok()??;
+        if self.matching.load(Ordering::Relaxed) >= MAX_ABANDONED {
+            self.lock().slow_expressions.insert(source.to_string());
+            return None;
+        }
         let cancelled = Arc::new(AtomicBool::new(false));
         let (send, receive) = mpsc::channel();
         let worker = {
             let (processes, cancelled) = (processes.clone(), cancelled.clone());
+            let running = Running::new(&self.matching);
             move || {
-                let _ = send.send(view::prefilter(&processes, &expression, &cancelled));
+                let allowed = view::prefilter(&processes, &expression, &cancelled);
+                // Before the answer, so that the next list does not see it.
+                drop(running);
+                let _ = send.send(allowed);
             }
         };
         thread::Builder::new()
@@ -528,6 +571,30 @@ mod tests {
             view.notice.is_none() && view.others.rows.len() == 1
         }));
         engine.stop();
+    }
+
+    #[test]
+    fn few_runaway_threads_at_once() {
+        let name = "a".repeat(60) + "b";
+        let source = fake(&[&name]);
+        let (engine, recorder) = start(&source);
+        for expression in ["^(a+)+$", "^(a+)+c$", "^(a*)*$"] {
+            engine.set_preferences(Preferences {
+                prefilter_regex: expression.into(),
+                ..Preferences::default()
+            });
+            assert!(recorder.wait_for(SOON, |_| {
+                engine.0.lock().slow_expressions.contains(expression)
+            }));
+            assert!(engine.0.matching.load(Ordering::Relaxed) <= MAX_ABANDONED);
+        }
+        engine.stop();
+    }
+
+    #[test]
+    fn a_panic_is_survived() {
+        assert_eq!(surviving("the test", || panic!("on purpose")), None::<()>);
+        assert_eq!(surviving("the test", || 1), Some(1));
     }
 
     #[test]

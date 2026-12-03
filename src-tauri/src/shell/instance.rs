@@ -6,6 +6,7 @@
 use std::fs::{self, File, TryLockError};
 use std::io;
 use std::path::Path;
+use std::time::{Duration, Instant};
 
 /// Kept for as long as the app runs; the system releases it with the process,
 /// however that ends.
@@ -29,6 +30,11 @@ pub fn lock(directory: &Path) -> Option<Lock> {
             return Some(Lock(None));
         }
     };
+    // Quitting and reopening at once: the first one may still be on its way out.
+    let patience = Instant::now() + Duration::from_millis(500);
+    while matches!(file.try_lock(), Err(TryLockError::WouldBlock)) && Instant::now() < patience {
+        std::thread::sleep(Duration::from_millis(50));
+    }
     match file.try_lock() {
         Ok(()) => Some(Lock(Some(file))),
         Err(TryLockError::WouldBlock) => None,
