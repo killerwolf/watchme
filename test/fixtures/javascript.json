@@ -1,0 +1,1118 @@
+{
+ "processes": [
+  {
+   "pid": 8841,
+   "name": "cargo",
+   "cmd": "/Users/dev/.cargo/bin/cargo build --release"
+  },
+  {
+   "pid": 9120,
+   "name": "ffmpeg",
+   "cmd": "ffmpeg -i rushes.mov -c:v libx264 master.mp4"
+  },
+  {
+   "pid": 561,
+   "name": "Finder",
+   "cmd": "/System/Library/CoreServices/Finder.app/Finder"
+  },
+  {
+   "pid": 1,
+   "name": "launchd",
+   "cmd": "/sbin/launchd"
+  },
+  {
+   "pid": 7713,
+   "name": "node",
+   "cmd": "node /Users/dev/app/node_modules/.bin/vite"
+  },
+  {
+   "pid": 7714,
+   "name": "node",
+   "cmd": "node --test test/*.test.js"
+  },
+  {
+   "pid": 77,
+   "name": "Node Helper (GPU)",
+   "cmd": ""
+  },
+  {
+   "pid": 2210,
+   "name": "postgres",
+   "cmd": "postgres: checkpointer"
+  },
+  {
+   "pid": 6021,
+   "name": "python3",
+   "cmd": "python3 manage.py migrate"
+  },
+  {
+   "pid": 300,
+   "name": "Électron",
+   "cmd": "/Applications/Électron.app/É"
+  },
+  {
+   "pid": 301,
+   "name": "electron",
+   "cmd": "İstanbul ΣΊΣΥΦΟΣ"
+  },
+  {
+   "pid": 302,
+   "name": "😀 app",
+   "cmd": "/Applications/😀.app"
+  },
+  {
+   "pid": 303,
+   "name": "a_b-c.d",
+   "cmd": "[kworker/0:1]"
+  },
+  {
+   "pid": 304,
+   "name": "",
+   "cmd": "nameless"
+  }
+ ],
+ "filters": [
+  {
+   "value": "",
+   "shown": "",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "value": "   ",
+   "shown": "",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "value": "node",
+   "shown": "node",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "value": "NODE",
+   "shown": "node",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "value": "  Node ",
+   "shown": "node",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "value": "﻿node ",
+   "shown": "node",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "value": "node",
+   "shown": "node",
+   "pids": []
+  },
+  {
+   "value": "é",
+   "shown": "é",
+   "pids": [
+    300
+   ]
+  },
+  {
+   "value": "É",
+   "shown": "é",
+   "pids": [
+    300
+   ]
+  },
+  {
+   "value": "É",
+   "shown": "é",
+   "pids": []
+  },
+  {
+   "value": "i̇stanbul",
+   "shown": "i̇stanbul",
+   "pids": [
+    301
+   ]
+  },
+  {
+   "value": "İ",
+   "shown": "i̇",
+   "pids": [
+    301
+   ]
+  },
+  {
+   "value": "σίσυφος",
+   "shown": "σίσυφος",
+   "pids": [
+    301
+   ]
+  },
+  {
+   "value": "ΣΊΣΥΦΟΣ",
+   "shown": "σίσυφος",
+   "pids": [
+    301
+   ]
+  },
+  {
+   "value": "😀",
+   "shown": "😀",
+   "pids": [
+    302
+   ]
+  },
+  {
+   "value": "helper (",
+   "shown": "helper (",
+   "pids": [
+    77
+   ]
+  },
+  {
+   "value": ".*",
+   "shown": ".*",
+   "pids": []
+  },
+  {
+   "value": "zzz",
+   "shown": "zzz",
+   "pids": []
+  },
+  {
+   "value": "--test",
+   "shown": "--test",
+   "pids": [
+    7714
+   ]
+  },
+  {
+   "value": "/",
+   "shown": "/",
+   "pids": [
+    8841,
+    561,
+    1,
+    7713,
+    7714,
+    300,
+    302,
+    303
+   ]
+  }
+ ],
+ "expressions": [
+  {
+   "source": "",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "  ",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "node|cargo|python",
+   "pids": [
+    8841,
+    7713,
+    7714,
+    77,
+    6021
+   ]
+  },
+  {
+   "source": "^node$",
+   "pids": [
+    7713,
+    7714
+   ]
+  },
+  {
+   "source": "^(?!.*Helper).*node",
+   "pids": [
+    7713,
+    7714
+   ]
+  },
+  {
+   "source": "^(?!.*(Helper|postgres)).+$",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "(?<=cargo )build",
+   "pids": [
+    8841
+   ]
+  },
+  {
+   "source": "(?<!/)node\\b",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "source": "(?<word>no)de \\k<word>",
+   "pids": []
+  },
+  {
+   "source": "(n)o\\1?de",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "source": "\\bnode\\b",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "source": "[^]",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "[]",
+   "pids": []
+  },
+  {
+   "source": ".",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "^.$",
+   "pids": []
+  },
+  {
+   "source": "^.. app$",
+   "pids": [
+    302
+   ]
+  },
+  {
+   "source": "^\\W",
+   "pids": [
+    8841,
+    561,
+    1,
+    300,
+    301,
+    302,
+    303
+   ]
+  },
+  {
+   "source": "\\u00e9",
+   "pids": [
+    300
+   ]
+  },
+  {
+   "source": "\\xe9",
+   "pids": [
+    300
+   ]
+  },
+  {
+   "source": "é",
+   "pids": [
+    300
+   ]
+  },
+  {
+   "source": "É",
+   "pids": [
+    300
+   ]
+  },
+  {
+   "source": "^\\u{1F600}",
+   "pids": []
+  },
+  {
+   "source": "a{",
+   "pids": []
+  },
+  {
+   "source": "{1",
+   "pids": []
+  },
+  {
+   "source": "x{,3}",
+   "pids": []
+  },
+  {
+   "source": "]",
+   "pids": [
+    303
+   ]
+  },
+  {
+   "source": "}",
+   "pids": []
+  },
+  {
+   "source": "\\-",
+   "pids": [
+    8841,
+    9120,
+    7714,
+    303
+   ]
+  },
+  {
+   "source": "\\_",
+   "pids": [
+    7713,
+    303
+   ]
+  },
+  {
+   "source": "\\1",
+   "pids": []
+  },
+  {
+   "source": "\\8",
+   "pids": []
+  },
+  {
+   "source": "\\a",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "\\c",
+   "pids": []
+  },
+  {
+   "source": "\\cA",
+   "pids": []
+  },
+  {
+   "source": "[\\c]",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    2210,
+    300,
+    301,
+    302,
+    303
+   ]
+  },
+  {
+   "source": "[a-\\d]",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "[\\w-z]",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "a{0}",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "^\\S+$",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "^\\s*$",
+   "pids": [
+    77,
+    304
+   ]
+  },
+  {
+   "source": "\\0",
+   "pids": []
+  },
+  {
+   "source": "\\07",
+   "pids": []
+  },
+  {
+   "source": "(?=n)*node",
+   "pids": [
+    7713,
+    7714,
+    77
+   ]
+  },
+  {
+   "source": "(?=n)+",
+   "pids": [
+    8841,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    304
+   ]
+  },
+  {
+   "source": "(?:)",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "()",
+   "pids": [
+    8841,
+    9120,
+    561,
+    1,
+    7713,
+    7714,
+    77,
+    2210,
+    6021,
+    300,
+    301,
+    302,
+    303,
+    304
+   ]
+  },
+  {
+   "source": "n(?:o(?:d(?:e)?)?)?$",
+   "pids": [
+    7713,
+    7714,
+    300,
+    301
+   ]
+  },
+  {
+   "source": "\\d{3,}",
+   "pids": [
+    9120
+   ]
+  },
+  {
+   "source": "\\p{L}",
+   "pids": []
+  },
+  {
+   "source": "\\u{61}",
+   "pids": []
+  },
+  {
+   "source": "[[:alpha:]]",
+   "pids": []
+  },
+  {
+   "source": "node(?=\\s--test)",
+   "pids": [
+    7714
+   ]
+  },
+  {
+   "source": "straße",
+   "pids": []
+  },
+  {
+   "source": "K",
+   "pids": [
+    2210,
+    303
+   ]
+  },
+  {
+   "source": "σ",
+   "pids": [
+    301
+   ]
+  },
+  {
+   "source": "^İ",
+   "pids": [
+    301
+   ]
+  },
+  {
+   "source": "[а-я]",
+   "pids": []
+  },
+  {
+   "source": "(?i:node)",
+   "pids": null
+  },
+  {
+   "source": "(?-i:Node)",
+   "pids": null
+  },
+  {
+   "source": "\\/",
+   "pids": [
+    8841,
+    561,
+    1,
+    7713,
+    7714,
+    300,
+    302,
+    303
+   ]
+  },
+  {
+   "source": "\\.",
+   "pids": [
+    8841,
+    9120,
+    561,
+    7713,
+    7714,
+    6021,
+    300,
+    302,
+    303
+   ]
+  },
+  {
+   "source": "[😀]",
+   "pids": [
+    302
+   ]
+  },
+  {
+   "source": "^[^x]$",
+   "pids": []
+  },
+  {
+   "source": "(",
+   "pids": null
+  },
+  {
+   "source": ")",
+   "pids": null
+  },
+  {
+   "source": "[",
+   "pids": null
+  },
+  {
+   "source": "*",
+   "pids": null
+  },
+  {
+   "source": "+",
+   "pids": null
+  },
+  {
+   "source": "?",
+   "pids": null
+  },
+  {
+   "source": "a**",
+   "pids": null
+  },
+  {
+   "source": "(?<n>a)(?<n>b)",
+   "pids": null
+  },
+  {
+   "source": "\\",
+   "pids": null
+  },
+  {
+   "source": "[b-a]",
+   "pids": null
+  },
+  {
+   "source": "(?",
+   "pids": null
+  },
+  {
+   "source": "(?<=a)*",
+   "pids": null
+  },
+  {
+   "source": "a{2,1}",
+   "pids": null
+  },
+  {
+   "source": "(?<1>a)",
+   "pids": null
+  },
+  {
+   "source": "(?<n>a)\\k<m>",
+   "pids": null
+  },
+  {
+   "source": "node|(cargo",
+   "pids": null
+  },
+  {
+   "source": "(?P<n>a)",
+   "pids": null
+  }
+ ],
+ "sorted": [
+  {
+   "name": "",
+   "pid": 962
+  },
+  {
+   "name": " ",
+   "pid": 961
+  },
+  {
+   "name": "_node",
+   "pid": 987
+  },
+  {
+   "name": "-bash",
+   "pid": 986
+  },
+  {
+   "name": ".hidden",
+   "pid": 984
+  },
+  {
+   "name": "(sd-pam)",
+   "pid": 983
+  },
+  {
+   "name": "[kworker]",
+   "pid": 982
+  },
+  {
+   "name": "😀",
+   "pid": 963
+  },
+  {
+   "name": "1password",
+   "pid": 947
+  },
+  {
+   "name": "3proxy",
+   "pid": 946
+  },
+  {
+   "name": "a b",
+   "pid": 960
+  },
+  {
+   "name": "a_b",
+   "pid": 957
+  },
+  {
+   "name": "a-b",
+   "pid": 958
+  },
+  {
+   "name": "a'b",
+   "pid": 956
+  },
+  {
+   "name": "a(b",
+   "pid": 954
+  },
+  {
+   "name": "a+b",
+   "pid": 955
+  },
+  {
+   "name": "ab",
+   "pid": 959
+  },
+  {
+   "name": "ångström",
+   "pid": 974
+  },
+  {
+   "name": "Ångström",
+   "pid": 973
+  },
+  {
+   "name": "bash",
+   "pid": 985
+  },
+  {
+   "name": "cargo",
+   "pid": 1000
+  },
+  {
+   "name": "Cargo",
+   "pid": 997
+  },
+  {
+   "name": "CARGO",
+   "pid": 996
+  },
+  {
+   "name": "com.apple.WebKit",
+   "pid": 951
+  },
+  {
+   "name": "com.apple.webkit.gpu",
+   "pid": 952
+  },
+  {
+   "name": "com.apple.WebKit.GPU",
+   "pid": 953
+  },
+  {
+   "name": "distnoted",
+   "pid": 941
+  },
+  {
+   "name": "élan",
+   "pid": 977
+  },
+  {
+   "name": "electron",
+   "pid": 979
+  },
+  {
+   "name": "Electron",
+   "pid": 978
+  },
+  {
+   "name": "électron",
+   "pid": 980
+  },
+  {
+   "name": "Électron",
+   "pid": 981
+  },
+  {
+   "name": "Finder",
+   "pid": 999
+  },
+  {
+   "name": "Google Chrome",
+   "pid": 949
+  },
+  {
+   "name": "Google Chrome He",
+   "pid": 950
+  },
+  {
+   "name": "GoogleUpdater",
+   "pid": 948
+  },
+  {
+   "name": "launchd",
+   "pid": 998
+  },
+  {
+   "name": "loginwindow",
+   "pid": 939
+  },
+  {
+   "name": "mds",
+   "pid": 944
+  },
+  {
+   "name": "mds_stores",
+   "pid": 945
+  },
+  {
+   "name": "mdworker",
+   "pid": 943
+  },
+  {
+   "name": "mdworker_shared",
+   "pid": 942
+  },
+  {
+   "name": "nandu",
+   "pid": 971
+  },
+  {
+   "name": "ñandu",
+   "pid": 972
+  },
+  {
+   "name": "node",
+   "pid": 5
+  },
+  {
+   "name": "node",
+   "pid": 995
+  },
+  {
+   "name": "Node",
+   "pid": 994
+  },
+  {
+   "name": "node 2",
+   "pid": 993
+  },
+  {
+   "name": "node_2",
+   "pid": 991
+  },
+  {
+   "name": "node-2",
+   "pid": 992
+  },
+  {
+   "name": "node.2",
+   "pid": 990
+  },
+  {
+   "name": "node10",
+   "pid": 988
+  },
+  {
+   "name": "node2",
+   "pid": 989
+  },
+  {
+   "name": "oeuvre",
+   "pid": 969
+  },
+  {
+   "name": "œuvre",
+   "pid": 970
+  },
+  {
+   "name": "strasse",
+   "pid": 967
+  },
+  {
+   "name": "straße",
+   "pid": 968
+  },
+  {
+   "name": "UserEventAgent",
+   "pid": 940
+  },
+  {
+   "name": "Zoom",
+   "pid": 975
+  },
+  {
+   "name": "zsh",
+   "pid": 976
+  },
+  {
+   "name": "αβγ",
+   "pid": 964
+  },
+  {
+   "name": "яндекс",
+   "pid": 965
+  },
+  {
+   "name": "日本",
+   "pid": 966
+  }
+ ]
+}
