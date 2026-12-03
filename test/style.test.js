@@ -44,6 +44,8 @@ const TEXT = [
   ['danger', 'bg'],
   ['danger', 'raised'],
   ['on-accent', 'accent'],
+  ['on-toast', 'toast'],
+  ['on-toast', 'danger-toast'],
 ];
 const SHAPES = [
   ['outline', 'bg'],
@@ -52,6 +54,7 @@ const SHAPES = [
   ['accent', 'raised'],
   ['accent', 'sunken'],
   ['accent', 'row-watched'],
+  ['toast-edge', 'bg'],
 ];
 
 for (const [name, palette] of Object.entries({ light, dark })) {

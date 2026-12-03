@@ -25,6 +25,10 @@
   --row-watched: #dfecfb;
   --row-watched-hover: #d3e4f9;
   --danger: #b8000f;
+  --toast: #2c2c2e;
+  --danger-toast: #b8000f;
+  --on-toast: #ffffff;
+  --toast-edge: #2c2c2e;
 
   --font-ui:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
@@ -51,6 +55,8 @@
     --row-watched: #203a57;
     --row-watched-hover: #274567;
     --danger: #ff8a80;
+    --toast: #48484d;
+    --toast-edge: #85858d;
   }
 }
 
@@ -752,15 +758,16 @@ input {
   max-width: calc(100% - 32px);
   padding: 8px 14px;
   border-radius: 8px;
-  color: #ffffff;
-  background-color: #2c2c2e;
+  color: var(--on-toast);
+  background-color: var(--toast);
+  border: 1px solid var(--toast-edge);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
   transform: translateX(-50%);
   animation: toast-in 0.16s ease both;
 }
 
 .toast--error {
-  background-color: #b8000f;
+  background-color: var(--danger-toast);
 }
 
 .toast__text {
