@@ -502,10 +502,9 @@ input {
   overflow: hidden;
 }
 
-/* A character cut in two would read as another one: fade it out. */
+/* list.js sets the width, to a whole number of characters. */
 .cmd.is-cut .cmd__clip {
-  -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 14px);
-  mask-image: linear-gradient(to right, transparent 4px, #000 14px);
+  flex: none;
 }
 
 .cmd__text {

@@ -58,11 +58,8 @@ function createRow(key) {
   const name = element('span', 'name');
   // The command is truncated at the head rather than the tail. See styles.css.
   const commandText = element('span', 'cmd__text');
-  const command = element(
-    'span',
-    'cmd',
-    element('span', 'cmd__clip', commandText)
-  );
+  const commandClip = element('span', 'cmd__clip', commandText);
+  const command = element('span', 'cmd', commandClip);
   const pid = element('td', 'cell-pid');
   const row = element(
     'tr',
@@ -80,7 +77,16 @@ function createRow(key) {
     setWatched(process, checkbox.checked);
   });
 
-  return { row, checkbox, pid, name, command, commandText, process: null };
+  return {
+    row,
+    checkbox,
+    pid,
+    name,
+    command,
+    commandClip,
+    commandText,
+    process: null,
+  };
 }
 
 function updateRow(entry, process) {
@@ -108,12 +114,21 @@ const uncut = new Set();
 
 // All the reads, then all the writes: the page is laid out once.
 function cutCommands(entries) {
-  const cuts = [...entries].map(({ command, commandText }) => [
-    command,
-    commandText.offsetWidth > command.clientWidth,
-  ]);
-  for (const [command, isCut] of cuts) {
-    command.classList.toggle('is-cut', isCut);
+  const cuts = [...entries].map(({ command, commandClip, commandText }) => {
+    const room = command.clientWidth;
+    const full = commandText.getBoundingClientRect().width;
+    if (full <= room) {
+      return [command, commandClip, null];
+    }
+    // The font is monospaced: no character is cut in two, and one makes room
+    // for the ellipsis.
+    const character = full / commandText.textContent.length;
+    const width = (Math.floor(room / character) - 1) * character;
+    return [command, commandClip, width];
+  });
+  for (const [command, clip, width] of cuts) {
+    command.classList.toggle('is-cut', width !== null);
+    clip.style.width = width === null ? '' : `${Math.max(width, 0)}px`;
   }
 }
 
