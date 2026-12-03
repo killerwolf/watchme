@@ -220,8 +220,18 @@ impl Shared {
             let candidates = state.watcher.ids();
             drop(state);
 
-            let processes =
-                surviving("reading the processes", || self.source.read()).and_then(Result::ok);
+            // Both outside the lock, and together: without a second opinion on
+            // what is missing, the list is no use.
+            let read = surviving("reading the processes", || {
+                let processes = self.source.read().ok()?;
+                let is_gone = |id| self.source.is_gone(id);
+                let settled = Watcher::settled(candidates, &processes, is_gone);
+                Some((settled, processes))
+            });
+            let (candidates, processes) = match read.flatten() {
+                Some((settled, processes)) => (settled, Some(processes)),
+                None => (Vec::new(), None),
+            };
 
             let mut state = self.lock();
             let ended = state
@@ -361,6 +371,7 @@ impl Shared {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::core::watcher::POLL_INTERVAL;
     use std::process::{Child, Command};
 
     use crate::core::process::SystemProcesses;
@@ -416,12 +427,20 @@ mod tests {
 
     /// A list the test rewrites; `None` fails the read.
     #[derive(Clone, Default)]
-    struct FakeSource(Arc<Mutex<Option<Vec<ProcessInfo>>>>, Arc<AtomicUsize>);
+    struct FakeSource(
+        Arc<Mutex<Option<Vec<ProcessInfo>>>>,
+        Arc<AtomicUsize>,
+        Arc<AtomicBool>,
+    );
 
     impl ProcessSource for FakeSource {
         fn read(&self) -> Result<Vec<ProcessInfo>, String> {
             self.1.fetch_add(1, Ordering::Relaxed);
             self.0.lock().unwrap().clone().ok_or("no list".to_string())
+        }
+
+        fn is_gone(&self, _: ProcessId) -> bool {
+            !self.2.load(Ordering::Relaxed)
         }
     }
 
@@ -570,6 +589,24 @@ mod tests {
             let view = r.view().unwrap();
             view.notice.is_none() && view.others.rows.len() == 1
         }));
+        engine.stop();
+    }
+
+    #[test]
+    fn an_unreadable_process_is_announced_only_once_it_is_gone() {
+        let source = fake(&["node", "other"]);
+        let (engine, recorder) = start(&source);
+        let id = ProcessId { pid: 2, started: 1 };
+        engine.set_watched(id, "other", true);
+
+        source.2.store(true, Ordering::Relaxed);
+        source.set(&["node"]);
+        let limit = POLL_INTERVAL + Duration::from_secs(1);
+        assert!(!recorder.wait_for(limit, |r| r.has("ended other 2")));
+        assert_eq!(engine.0.lock().watcher.len(), 1);
+
+        source.2.store(false, Ordering::Relaxed);
+        assert!(recorder.wait_for(limit * 2, |r| r.has("ended other 2")));
         engine.stop();
     }
 

@@ -64,6 +64,17 @@ impl Watcher {
         self.watched.iter().map(|watched| watched.id).collect()
     }
 
+    /// The candidates `poll` may conclude about: the listed ones, and the
+    /// missing ones that are really gone. The others wait for the next poll.
+    pub fn settled(
+        mut candidates: Vec<ProcessId>,
+        processes: &[ProcessInfo],
+        is_gone: impl Fn(ProcessId) -> bool,
+    ) -> Vec<ProcessId> {
+        candidates.retain(|id| processes.iter().any(|p| p.id.pid == id.pid) || is_gone(*id));
+        candidates
+    }
+
     /// Applies one read of the process list, and returns what ended. A failed
     /// read (`None`) only schedules the next one.
     pub fn poll(
@@ -174,6 +185,31 @@ mod tests {
         assert_eq!(ended[0].id.pid, 1);
         assert!(!watcher.contains(id(1, 10)));
         assert!(watcher.contains(id(2, 10)));
+    }
+
+    #[test]
+    fn a_missing_process_that_is_not_gone_is_kept_until_it_is() {
+        let now = Instant::now();
+        let mut watcher = watching(&[(1, 10), (2, 10)], now);
+        let list = [process(9, 1, "x")];
+
+        let settled = Watcher::settled(watcher.ids(), &list, |id| id.pid == 2);
+        assert_eq!(settled, [id(2, 10)]);
+        let ended = watcher.poll(&settled, Some(&list), now);
+        assert_eq!(ended.len(), 1);
+        assert_eq!(ended[0].id.pid, 2);
+        assert!(watcher.contains(id(1, 10)));
+        assert!(watcher.next_poll().is_some());
+
+        let settled = Watcher::settled(watcher.ids(), &list, |_| true);
+        assert_eq!(watcher.poll(&settled, Some(&list), now).len(), 1);
+    }
+
+    #[test]
+    fn a_pid_listed_for_another_process_needs_no_second_opinion() {
+        let list = [process(1, 99, "other")];
+        let settled = Watcher::settled(vec![id(1, 10)], &list, |_| panic!("asked"));
+        assert_eq!(settled, [id(1, 10)]);
     }
 
     #[test]
