@@ -70,6 +70,18 @@ fn preference_candidates(app: &AppHandle) -> tauri::Result<Vec<PathBuf>> {
     Ok(candidates)
 }
 
+/// Keeps the window on its own page: the content security policy says nothing
+/// about where a page may go.
+fn stay_home<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
+    tauri::plugin::Builder::new("stay-home")
+        .on_navigation(|_, url| is_own_page(url))
+        .build()
+}
+
+fn is_own_page(url: &tauri::Url) -> bool {
+    url.scheme() == "tauri" && url.host_str() == Some("localhost")
+}
+
 pub fn run() {
     run_then(|_| {});
 }
@@ -79,6 +91,7 @@ pub fn run() {
 pub fn run_then(started: impl FnOnce(&AppHandle) + Send + 'static) {
     tauri::Builder::default()
         .plugin(login::plugin())
+        .plugin(stay_home())
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
@@ -127,4 +140,25 @@ pub fn run_then(started: impl FnOnce(&AppHandle) + Send + 'static) {
         ])
         .run(tauri::generate_context!())
         .expect("error while running WatchMe");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_own_page;
+
+    #[test]
+    fn the_window_goes_nowhere_else() {
+        for (url, allowed) in [
+            ("tauri://localhost", true),
+            ("tauri://localhost/index.html#x", true),
+            ("https://example.com/", false),
+            ("http://localhost/", false),
+            ("https://tauri.localhost/", false),
+            ("tauri://elsewhere/", false),
+            ("file:///etc/hosts", false),
+            ("data:text/html,x", false),
+        ] {
+            assert_eq!(is_own_page(&url.parse().unwrap()), allowed, "{url}");
+        }
+    }
 }

@@ -1,10 +1,12 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Default permissions for the WatchMe window",
+  "description": "What the WatchMe page may ask Tauri for: hear from the core, and move or zoom its window",
   "windows": ["main"],
   "permissions": [
-    "core:default",
-    "core:window:allow-start-dragging"
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "core:window:allow-internal-toggle-maximize"
   ]
 }

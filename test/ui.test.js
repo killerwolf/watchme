@@ -48,3 +48,28 @@ test('the page calls the commands the core offers, and no other', () => {
   const offered = [...app.matchAll(/ipc::([a-z_]+),/g)].map((m) => m[1]);
   assert.deepEqual(called.sort(), offered.sort());
 });
+
+test('the content security policy lets nothing out', () => {
+  const { csp } = config.app.security;
+  assert.match(csp, /default-src 'none'/);
+  assert.match(csp, /connect-src ipc:;/);
+  assert.doesNotMatch(csp, /https?:|wss?:|\*|unsafe-/);
+  assert.equal(config.build.devUrl, undefined);
+  const html = files.find(([name]) => name === 'index.html')[1];
+  assert.doesNotMatch(html, /Content-Security-Policy|<style|\sstyle=/);
+});
+
+test('the page may only listen, and move or zoom its window', () => {
+  assert.deepEqual(readdirSync('src-tauri/capabilities'), ['default.json']);
+  const { permissions, windows, remote } = JSON.parse(
+    readFileSync('src-tauri/capabilities/default.json', 'utf8')
+  );
+  assert.deepEqual(windows, ['main']);
+  assert.equal(remote, undefined);
+  assert.deepEqual(permissions, [
+    'core:event:allow-listen',
+    'core:event:allow-unlisten',
+    'core:window:allow-start-dragging',
+    'core:window:allow-internal-toggle-maximize',
+  ]);
+});

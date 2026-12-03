@@ -1,1 +1,1 @@
-{"default":{"identifier":"default","description":"Default permissions for the WatchMe window","local":true,"windows":["main"],"permissions":["core:default","core:window:allow-start-dragging","notification:default"]}}
+{"default":{"identifier":"default","description":"What the WatchMe page may ask Tauri for: hear from the core, and move or zoom its window","local":true,"windows":["main"],"permissions":["core:event:allow-listen","core:event:allow-unlisten","core:window:allow-start-dragging","core:window:allow-internal-toggle-maximize"]}}
