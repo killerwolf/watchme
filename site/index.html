@@ -2,24 +2,24 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>WatchMe — get told the moment a process finishes</title>
+    <title>WatchMe — get told when a process finishes</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="A macOS menu bar app that watches running processes and tells you the moment one exits. Tick a build, a test run or a big download, get on with something else, and let the notification find you. Free and open source."
+      content="A macOS menu bar app that watches running processes and tells you when one ends. Tick a build, a test run or a big download, get on with something else, and let the notification find you. Free and open source."
     />
     <link rel="canonical" href="https://h4md1.fr/watchme/" />
 
     <link rel="icon" type="image/png" sizes="256x256" href="icon-256.png" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <meta name="theme-color" content="#0098ff" />
+    <meta name="theme-color" content="#0062cc" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="WatchMe" />
-    <meta property="og:title" content="WatchMe — get told the moment a process finishes" />
+    <meta property="og:title" content="WatchMe — get told when a process finishes" />
     <meta
       property="og:description"
-      content="A macOS menu bar app that watches running processes and tells you the moment one exits. Free and open source."
+      content="A macOS menu bar app that watches running processes and tells you when one ends. Free and open source."
     />
     <meta property="og:url" content="https://h4md1.fr/watchme/" />
     <meta property="og:image" content="https://h4md1.fr/watchme/social-preview.png" />
@@ -27,14 +27,14 @@
     <meta property="og:image:height" content="640" />
     <meta
       property="og:image:alt"
-      content="WatchMe: the app window searching for “make” and finding the running build process."
+      content="WatchMe: the panel listing running processes, the two being watched at the top."
     />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="WatchMe — get told the moment a process finishes" />
+    <meta name="twitter:title" content="WatchMe — get told when a process finishes" />
     <meta
       name="twitter:description"
-      content="A macOS menu bar app that watches running processes and tells you the moment one exits. Free and open source."
+      content="A macOS menu bar app that watches running processes and tells you when one ends. Free and open source."
     />
     <meta name="twitter:image" content="https://h4md1.fr/watchme/social-preview.png" />
 
@@ -42,12 +42,12 @@
       :root {
         color-scheme: light dark;
         --bg: #ffffff;
-        --bg-alt: #f4f7fa;
-        --bg-sunk: #e7edf3;
-        --fg: #14181c;
-        --fg-mut: #566270;
-        --line: #dde5ed;
-        --accent: #0077cc;
+        --bg-alt: #f6f6f7;
+        --bg-sunk: #e6e6e9;
+        --fg: #1d1d1f;
+        --fg-mut: #55555b;
+        --line: #dcdce0;
+        --accent: #0062cc;
         --accent-fg: #ffffff;
         --good: #16a34a;
         --warn-soft: #fff7e6;
@@ -57,14 +57,14 @@
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #0e1013;
-          --bg-alt: #161a20;
-          --bg-sunk: #1d222a;
-          --fg: #eef1f5;
-          --fg-mut: #a1acba;
-          --line: #252c36;
-          --accent: #4db4ff;
-          --accent-fg: #08131d;
+          --bg: #1c1c1e;
+          --bg-alt: #252528;
+          --bg-sunk: #3a3a3f;
+          --fg: #f2f2f4;
+          --fg-mut: #b6b6bd;
+          --line: #3f3f44;
+          --accent: #4aa3ff;
+          --accent-fg: #06213d;
           --good: #4ade80;
           --warn-soft: #241d0d;
           --warn-line: #d9a521;
@@ -104,11 +104,11 @@
       .lede strong { color: var(--fg); }
 
       .shot {
-        margin: 36px auto -60px; max-width: 860px;
-        border-radius: var(--radius); border: 1px solid var(--line);
-        box-shadow: 0 22px 50px rgba(20, 24, 28, 0.18);
-        overflow: hidden; background: var(--bg); display: block;
+        margin: 36px auto -60px; max-width: 460px; border-radius: 11px;
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--line);
+        overflow: hidden; display: block;
       }
+      .shot.inline { margin: 24px 0 0; }
       .shot img { display: block; width: 100%; height: auto; }
       @media (prefers-color-scheme: dark) {
         .shot { box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5); }
@@ -246,15 +246,18 @@
         <h1>Stop checking whether<br />it's finished yet.</h1>
         <p class="lede">
           WatchMe sits in the menu bar, watches the processes you tick, and
-          <strong>notifies you the second one of them ends</strong>. Start the
+          <strong>notifies you within seconds of one ending</strong>. Start the
           build, go and do something else.
         </p>
         <div class="shot">
-          <img
-            src="screenshot.png"
-            alt="The WatchMe window: a search box filtered to “make”, and one result — PID 74731, name make, command /Applications/Xcode.app/Contents/Developer/usr/bin/make build — with a checkbox to start watching it."
-            width="1593" height="800"
-          />
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="screenshot-dark.png" />
+            <img
+              src="screenshot.png"
+              alt="The WatchMe panel: a search field, two watched processes on a blue background, then six others, each with a checkbox, its name, the end of its command and its PID."
+              width="920" height="1200"
+            />
+          </picture>
         </div>
       </div>
     </header>
@@ -329,21 +332,21 @@
               <h3>1. Find the process</h3>
               <p>
                 Click the menu bar icon and type in the search box. Every running
-                process is there, with its PID and full command.
+                process is there, with its PID and command.
               </p>
             </li>
             <li>
               <h3>2. Tick the box</h3>
               <p>
                 WatchMe checks every <span class="pill">5s</span> whether it's
-                still alive. The count sits next to the menu bar icon so you know
+                still alive, panel open or not. The count sits next to the menu bar icon so you know
                 it's working.
               </p>
             </li>
             <li>
               <h3>3. Go and do something else</h3>
               <p>
-                A desktop notification and a sound the moment it exits. No
+                A desktop notification and a sound when it ends. No
                 terminal window left in the corner of your eye.
               </p>
             </li>
@@ -401,19 +404,35 @@
                   <td>Narrows the list as you type. For right now.</td>
                 </tr>
                 <tr>
-                  <td>Prefilter regex</td>
+                  <td>Only show processes matching</td>
                   <td>
-                    A case-insensitive pattern in Preferences, applied every time
-                    the list loads. <span class="pill">node|ffmpeg</span> shows
+                    A case-insensitive regular expression in Preferences, applied
+                    every time the list loads. <span class="pill">node|ffmpeg</span> shows
                     only those.
                   </td>
                 </tr>
-                <tr>
-                  <td>Auto Launch</td>
-                  <td>Optional. Starts WatchMe when you log in.</td>
-                </tr>
               </tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="wrap">
+          <h2>Four settings, no more</h2>
+          <p class="sub">
+            Start at login, notification, sound, and the expression above. The
+            panel follows the light or dark appearance of your Mac.
+          </p>
+          <div class="shot inline">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="preferences-dark.png" />
+              <img
+                src="preferences.png"
+                alt="WatchMe preferences: Start at login, Show a notification, Play a sound, and a field for the expression, above a Save button."
+                width="920" height="1200" loading="lazy"
+              />
+            </picture>
           </div>
         </div>
       </section>
@@ -425,17 +444,17 @@
             <li>
               <strong>No network access at all.</strong> The window runs under a
               <span class="pill">default-src 'none'</span> Content Security
-              Policy. The icons and the notification sound are bundled. Nothing
-              about your processes leaves the machine, because nothing can.
+              Policy and cannot leave its own page. The icons and the notification
+              sound are bundled. A check in the repository verifies that the
+              binary uses no networking function.
             </li>
             <li>
               <strong>No account, no telemetry, no update check.</strong> It
               reads the process table and that is the whole of it.
             </li>
             <li>
-              <strong>A small native core.</strong> Tauri 2 and Rust read the
-              process table, persist preferences, own the tray, and manage
-              launch-at-login.
+              <strong>A small native core.</strong> Rust reads the process table,
+              watches, filters and notifies. The page only shows the result.
             </li>
           </ul>
         </div>

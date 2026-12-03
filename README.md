@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  A macOS menu bar app that watches running processes and tells you the moment one exits.
+  A macOS menu bar app that watches running processes and tells you when one ends.
 </p>
 
 <p align="center">
@@ -27,9 +27,14 @@
 
 You start a long build, a test suite, a migration, a big download — then spend the next
 twenty minutes checking back to see whether it finished. WatchMe sits in the menu bar,
-watches the processes you tick, and sends a notification the second one of them ends.
+watches the processes you tick, and sends a notification within seconds of one ending.
 
-![WatchMe in action](https://raw.githubusercontent.com/killerwolf/watchme/main/misc/WatchMe-demo.gif)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/killerwolf/watchme/main/site/screenshot-dark.png">
+    <img width="460" src="https://raw.githubusercontent.com/killerwolf/watchme/main/site/screenshot.png" alt="The WatchMe panel: two watched processes on a blue background at the top, the others below, each with its name, the end of its command and its PID.">
+  </picture>
+</p>
 
 ## Is this the right tool?
 
@@ -48,20 +53,25 @@ the release workflow only produces macOS binaries today. See
 ## Features
 
 - **Notification and sound when a watched process ends** — the process list is polled
-  every 5 seconds, and everything you ticked is checked on each pass.
+  every 5 seconds, whether the panel is open or not. A process macOS cannot read for an
+  instant is not mistaken for one that ended, and neither is a recycled PID for the
+  process you ticked. Either alert can be turned off.
+- **A list you can read** — two lines per process: its name, then its command, cut at
+  the start because the end is what tells two of them apart. What you watch comes first,
+  in a section of its own. It follows the light or dark appearance of the system.
 - **Live count in the menu bar** — the number of processes you're watching sits next to
   the tray icon, capping at `99+` so it can't stretch the bar. The tooltip reports the
   real figure.
-- **Two ways to cut down the list** — a search box for right now, and a *prefilter
-  regex* in preferences that applies every time, for when you only ever care about
-  `node` or `ffmpeg`.
+- **Two ways to cut down the list** — a search box for right now, and an expression in
+  Preferences that applies every time, for when you only ever care about `node` or
+  `ffmpeg`. Neither stops watching what it hides.
 - **Launch at login**, optional.
-- **No network access whatsoever.** The window runs under a
-  `default-src 'none'` Content Security Policy; the icons and the notification sound are
-  bundled. Nothing about your processes leaves the machine, because nothing can leave it.
-- **A small native core** — Tauri 2 and Rust read the process table, persist
-  preferences, own the tray, and manage launch-at-login. The HTML/CSS/JS
-  frontend remains deliberately small and offline.
+- **No network access.** The window runs under a `default-src 'none'` Content Security
+  Policy and cannot leave its own page; the icons and the notification sound are bundled.
+  `tools/check-no-network.sh` checks that the binary uses no networking function.
+- **A small native core** — Rust decides everything: reading, watching, filtering,
+  notifying, saving. The page only shows what it is given, with no framework and no
+  build step.
 
 ## Install
 
@@ -97,14 +107,22 @@ build is one command.
 3. Tick the processes you want to watch.
 4. Get on with something else. WatchMe notifies you as each one ends.
 
-The window hides when it loses focus — click the icon again to bring it back.
+The panel opens under its icon with the search box focused. It hides when it loses focus;
+Escape clears the search, then closes it. Opening WatchMe twice keeps the first one.
+
+What you watch is not remembered after you quit. If WatchMe cannot be sure macOS showed a
+notification, the panel says so; notifications turned off in System Settings go unnoticed.
 
 ## Preferences
 
 | Preference | What it does |
 | --- | --- |
-| **Auto Launch** | Starts WatchMe when you log in. |
-| **Prefilter Regex** | A case-insensitive pattern applied to the process list on every load, before the search box. `node\|ffmpeg` shows only those two. |
+| **Start at login** | Opens WatchMe when you log in. |
+| **Show a notification** | Posts a desktop notification naming the process. |
+| **Play a sound** | Chimes once, even when notifications are silenced. |
+| **Only show processes matching** | A case-insensitive JavaScript-style regular expression tested against the name and the command. `node\|ffmpeg` shows only those two, `^(?!.*Helper)` hides helpers. One that takes more than a second is set aside, and the panel says so. |
+
+Nothing changes until you press **Save**.
 
 ## Development
 
@@ -124,10 +142,8 @@ npm run check     # lint and format, via Biome
 npm run build:mac # produces a macOS app and .dmg in src-tauri/target/
 ```
 
-`monitoring.js` (the watched set and its polling loop) and `tray-status.js` (badge and
-tooltip) deliberately carry no Tauri or DOM dependency, so both run under plain
-`node --test` without starting the app. The process list, tray, persistence, and
-launch-at-login commands live in `src-tauri/src/lib.rs`.
+`src-tauri/src/core` decides everything and knows nothing of Tauri, so `cargo test` runs it
+without starting the app. `src-tauri/src/shell` is the macOS side, `ui/` the page.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers the project layout, the checks CI runs, and
 the release procedure.

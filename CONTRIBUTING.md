@@ -30,24 +30,28 @@ npm start
 
 ```
 watchme/
-├── src-tauri/            # Tauri 2 application, commands, tray, and Rust tests
-├── renderer.js           # UI: process list, filters, notifications
-├── index.html            # Single window, strict CSP, no remote resources
-├── vite.config.js        # Frontend bundle and packaged static assets
-├── monitoring.js         # Watched set + polling loop (DOM-free)
-├── tray-status.js        # Tray badge and tooltip (Tauri-free)
+├── src-tauri/src/core/   # Watching, filtering, preferences, labels (Tauri-free)
+├── src-tauri/src/shell/  # macOS: tray, panel, notifications, sound, login item
+├── src-tauri/src/ipc.rs  # All the page can ask for
+├── src-tauri/examples/   # smoke.rs: the real app in a temporary home
+├── ui/                   # The page: static HTML, CSS and modules, no build step
 ├── assets/              # App icons and build resources
 ├── misc/                # Logo, demo GIF, notification sound, tray icon
 ├── site/                # Landing page published to h4md1.fr/watchme/
-├── tools/               # Asset generation scripts
-├── test/                # Portable JavaScript unit tests
+├── tools/               # Asset generation, fixtures, no-network check
+├── test/                # JavaScript tests and recorded fixtures
 ├── docs/agents/         # Conventions aimed at agents
 └── .github/workflows/   # CI, release and Pages
 ```
 
-`monitoring.js` and `tray-status.js` deliberately carry no dependency on
-Tauri or the DOM. That is what lets them be exercised under `node --test`
-without starting the application. Rust core logic is tested with `cargo test`.
+`core` carries no dependency on Tauri: that is what lets `cargo test` exercise it
+without starting the application. `test/fixtures/javascript.json` holds answers recorded
+from JavaScriptCore, which the Rust filter has to reproduce. The tests in `test/` check
+the page: no remote resource, one strict policy, readable contrasts.
+
+The panel follows the look of a macOS popover: system fonts, system appearance, one blue
+accent, native table and checkboxes. Its colours are the tokens at the top of
+`ui/styles.css`; `test/style.test.js` fails when a pair becomes hard to read.
 
 ## Scripts
 

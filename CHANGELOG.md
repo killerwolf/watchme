@@ -7,6 +7,43 @@ and the project adheres to [semantic versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Watched processes come first**, in a section of their own, with their count.
+- **The search is focused when the panel opens**, the panel opens under its icon, and
+  Escape clears the search, then closes the panel.
+- A *Clear filter* button when nothing matches, and a credit in Preferences.
+- The panel says when the process list cannot be read, when the preferences file was
+  unreadable (it is kept as `.bak`), when the login item could not be set, when a
+  filter expression takes too long, and when a notification may not have been shown.
+
+### Changed
+
+- **The list can be read.** Two lines per process instead of four columns, commands cut at
+  the start rather than the end, and text of at least 12 px with a contrast of 4.5:1 or
+  more in both appearances.
+- **Everything is decided in Rust now**: watching, filtering, notifications, sound and
+  preferences. The page only displays, so a hidden panel no longer depends on a web
+  page staying awake. The identifier, the preferences and existing expressions are kept.
+- Filter expressions are limited to 4,096 characters and 200 groups, and the text after
+  "Not a valid expression" is worded differently.
+- The count of watched processes moved from the title bar to the section heading and the
+  status bar.
+- A second launch leaves at once instead of adding a second icon.
+
+### Fixed
+
+- **No end is announced for a process that is still running** because macOS could not
+  read it for an instant.
+- Preferences are written in one go, so an interrupted save cannot damage them, and an
+  unreadable file no longer turns *Start at login* off.
+
+### Security
+
+- One Content Security Policy that allows no host, a window that cannot leave its own
+  page, and four permissions instead of the default set. A check fails the build when the
+  binary uses a networking function.
+
 ## [0.12.0] - 2026-09-12
 
 **The runtime changed: WatchMe is a Tauri 2 + Rust application now**, not an
