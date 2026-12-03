@@ -1,3 +1,5 @@
+pub mod core;
+
 use std::{
     fs,
     path::PathBuf,
@@ -217,9 +219,7 @@ fn save_preferences(
 
     persist_preferences(&app, &preferences)?;
     let login_item_success = apply_autostart(&app, preferences.auto_launch);
-    Ok(SavePreferencesResult {
-        login_item_success,
-    })
+    Ok(SavePreferencesResult { login_item_success })
 }
 
 #[tauri::command]

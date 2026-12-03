@@ -134,14 +134,18 @@ const expressions = [
   'σ',
   '^İ',
   '[а-я]',
-  '(?i:node)',
-  '(?-i:Node)',
+  '[^😀]{2}app',
+  '\\ud83d',
+  '[\\u{61}]$',
+  '\\\\u{2}',
   '\\/',
   '\\.',
   '[😀]',
   '^[^x]$',
   // U+017F is left out on purpose: JavaScriptCore on macOS 13 folds it to `s`
   // without the `u` flag, which the specification and V8 do not.
+  // Modifiers such as (?i:…) are left out too: newer JavaScript accepts them,
+  // the one on macOS 13 does not.
   // refused
   '(',
   ')',

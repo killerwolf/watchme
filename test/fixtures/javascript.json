@@ -748,12 +748,26 @@
    "pids": []
   },
   {
-   "source": "(?i:node)",
-   "pids": null
+   "source": "[^😀]{2}app",
+   "pids": [
+    561,
+    7713,
+    300
+   ]
   },
   {
-   "source": "(?-i:Node)",
-   "pids": null
+   "source": "\\ud83d",
+   "pids": [
+    302
+   ]
+  },
+  {
+   "source": "[\\u{61}]$",
+   "pids": []
+  },
+  {
+   "source": "\\\\u{2}",
+   "pids": []
   },
   {
    "source": "\\/",
