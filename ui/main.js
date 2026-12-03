@@ -1,7 +1,14 @@
 // Wires the page: tabs, filter field, quit button. Everything else comes from
 // the core as a `state` event.
 
-import { onState, onToast, quit, setView } from './api.js';
+import {
+  dismiss,
+  onShown,
+  onState,
+  onToast,
+  quit,
+  setView,
+} from './api.js';
 import { renderState } from './list.js';
 import { loadPreferences, setUpPreferences } from './preferences.js';
 import { showFallbackNotification } from './toast.js';
@@ -53,11 +60,16 @@ function clearFilter() {
   applyFilter();
 }
 
-// Escape clears the filter: the window has no chrome to click away to.
-filter.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && filter.value !== '') {
-    event.stopPropagation();
+// Escape clears the filter, then closes the panel.
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || event.isComposing) {
+    return;
+  }
+  event.preventDefault();
+  if (event.target === filter && filter.value !== '') {
     clearFilter();
+  } else {
+    dismiss();
   }
 });
 
@@ -66,6 +78,11 @@ document.getElementById('quit-app-button').addEventListener('click', quit);
 setUpPreferences();
 
 await Promise.all([
+  onShown(() => {
+    if (activeTab === 'processes') {
+      filter.focus({ preventScroll: true });
+    }
+  }),
   onState(renderState),
   onToast(({ message, kind }) => showFallbackNotification(message, kind)),
 ]);

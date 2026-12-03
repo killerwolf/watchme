@@ -4,6 +4,7 @@
 pub mod engine;
 pub mod filter;
 pub mod labels;
+pub mod panel;
 pub mod prefs;
 pub mod process;
 pub mod view;

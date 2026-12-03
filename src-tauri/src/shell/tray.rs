@@ -6,6 +6,7 @@ use tauri::AppHandle;
 
 use super::panel;
 use crate::core::labels;
+use crate::core::panel::Rect;
 
 const ID: &str = "main";
 const ICON: &[u8] = include_bytes!("../../../misc/tray-icon.png");
@@ -25,17 +26,44 @@ pub fn build(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .on_tray_icon_event(|tray, event| {
-            if let TrayIconEvent::Click {
+            let TrayIconEvent::Click {
                 button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
+                button_state,
+                rect,
                 ..
             } = event
-            {
-                panel::toggle(tray.app_handle());
+            else {
+                return;
+            };
+            let app = tray.app_handle();
+            match button_state {
+                MouseButtonState::Down => panel::pressed(app),
+                MouseButtonState::Up => panel::released(app, pixels(rect)),
             }
         })
         .build(app)?;
     Ok(())
+}
+
+fn pixels(rect: tauri::Rect) -> Rect {
+    let position = rect.position.to_physical::<f64>(1.0);
+    let size = rect.size.to_physical::<f64>(1.0);
+    Rect {
+        x: position.x,
+        y: position.y,
+        width: size.width,
+        height: size.height,
+    }
+}
+
+/// What a click on the icon does, for examples/smoke.rs.
+#[doc(hidden)]
+pub fn click(app: &AppHandle) {
+    let rect = app.tray_by_id(ID).and_then(|tray| tray.rect().ok()?);
+    if let Some(rect) = rect {
+        panel::pressed(app);
+        panel::released(app, pixels(rect));
+    }
 }
 
 pub fn show_count(app: &AppHandle, count: usize) {

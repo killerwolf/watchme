@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use tauri::Manager;
 use watchme_lib::core::{engine::Engine, process::ProcessSource, process::SystemProcesses};
-use watchme_lib::shell::panel;
+use watchme_lib::shell::{panel, tray};
 
 fn main() {
     let home = std::env::var("HOME").unwrap_or_default();
@@ -37,7 +37,7 @@ fn main() {
             }
             if !hidden {
                 let handle = app.clone();
-                let _ = app.run_on_main_thread(move || panel::show(&handle));
+                let _ = app.run_on_main_thread(move || tray::click(&handle));
             }
             let Ok(file) = std::env::var("WATCHME_SMOKE_JS") else {
                 return;
@@ -45,7 +45,19 @@ fn main() {
             for script in std::fs::read_to_string(file).unwrap().lines() {
                 std::thread::sleep(Duration::from_secs(2));
                 let window = app.get_webview_window(panel::LABEL).unwrap();
+                if script == "click" {
+                    let handle = app.clone();
+                    let _ = app.run_on_main_thread(move || tray::click(&handle));
+                    continue;
+                }
                 let script = script.to_string();
+                println!(
+                    "[visible {:?} focused {:?} at {:?} size {:?}]",
+                    window.is_visible(),
+                    window.is_focused(),
+                    window.outer_position(),
+                    window.outer_size()
+                );
                 let _ = window.eval_with_callback(script.clone(), move |result| {
                     println!("{script}\n  -> {result}");
                 });

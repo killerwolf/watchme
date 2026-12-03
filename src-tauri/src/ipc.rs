@@ -1,5 +1,6 @@
 //! Everything the page can ask for. It gets its list through the `state`
-//! event, and its fallback messages through `toast`.
+//! event, its fallback messages through `toast`, and learns that the panel
+//! opened through `shown`.
 
 use std::sync::{Mutex, PoisonError};
 
@@ -12,7 +13,7 @@ use crate::core::filter::Prefilter;
 use crate::core::labels;
 use crate::core::prefs::{self, PreferencePatch, Preferences};
 use crate::core::process::ProcessId;
-use crate::shell::{login, notify};
+use crate::shell::{login, notify, panel};
 
 /// One save at a time: the file, the memory and the login item move together.
 #[derive(Default)]
@@ -99,6 +100,11 @@ pub async fn save_preferences(
         notify::Kind::Info,
     );
     Ok(SaveOutcome::Reported)
+}
+
+#[tauri::command]
+pub fn dismiss(app: AppHandle) {
+    panel::dismiss(&app);
 }
 
 #[tauri::command]

@@ -17,6 +17,8 @@ export const checkExpression = (source) =>
 
 export const savePreferences = (patch) => invoke('save_preferences', { patch });
 
+export const dismiss = () => invoke('dismiss');
+
 export const quit = () => invoke('quit');
 
 export const onState = (handler) =>
@@ -24,3 +26,5 @@ export const onState = (handler) =>
 
 export const onToast = (handler) =>
   listen('toast', ({ payload }) => handler(payload));
+
+export const onShown = (handler) => listen('shown', handler);

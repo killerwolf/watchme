@@ -122,6 +122,7 @@ pub fn run_then(started: impl FnOnce(&AppHandle) + Send + 'static) {
             ipc::get_preferences,
             ipc::check_expression,
             ipc::save_preferences,
+            ipc::dismiss,
             ipc::quit,
         ])
         .run(tauri::generate_context!())
