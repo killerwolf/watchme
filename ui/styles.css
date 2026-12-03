@@ -491,7 +491,6 @@ input {
 
 .cmd.is-cut::before {
   content: "…";
-  content: "…" / "";
 }
 
 .cmd__clip {
@@ -712,10 +711,20 @@ input {
 
 .pref-row__error::before {
   content: "✕";
-  content: "✕" / "";
   margin-right: 6px;
   font-size: 14px;
   font-weight: 700;
+}
+
+/* Decoration, not words to read out. */
+@supports (content: "…" / "") {
+  .cmd.is-cut::before {
+    content: "…" / "";
+  }
+
+  .pref-row__error::before {
+    content: "✕" / "";
+  }
 }
 
 .prefs__actions {

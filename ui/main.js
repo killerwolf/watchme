@@ -1,14 +1,7 @@
 // Wires the page: tabs, filter field, quit button. Everything else comes from
 // the core as a `state` event.
 
-import {
-  dismiss,
-  onShown,
-  onState,
-  onToast,
-  quit,
-  setView,
-} from './api.js';
+import { dismiss, onShown, onState, onToast, quit, setView } from './api.js';
 import { announceNextState, renderState } from './list.js';
 import { loadPreferences, setUpPreferences } from './preferences.js';
 import { showFallbackNotification } from './toast.js';

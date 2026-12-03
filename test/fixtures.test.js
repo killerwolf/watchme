@@ -8,8 +8,12 @@ import { test } from 'node:test';
 // is what makes them JavaScript's semantics and not one engine's.
 test('Node gives the recorded answers', () => {
   const recorded = readFileSync('test/fixtures/javascript.json', 'utf8');
-  const answered = execFileSync(process.execPath, ['tools/record-fixtures.js'], {
-    encoding: 'utf8',
-  });
+  const answered = execFileSync(
+    process.execPath,
+    ['tools/record-fixtures.js'],
+    {
+      encoding: 'utf8',
+    }
+  );
   assert.deepEqual(JSON.parse(answered), JSON.parse(recorded));
 });
