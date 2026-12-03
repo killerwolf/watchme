@@ -63,9 +63,9 @@ async function save() {
 let savedTimer = null;
 
 function flashSaved() {
-  $('prefs-saved').hidden = false;
+  $('prefs-saved').textContent = 'Saved';
   clearTimeout(savedTimer);
   savedTimer = setTimeout(() => {
-    $('prefs-saved').hidden = true;
+    $('prefs-saved').textContent = '';
   }, 1800);
 }

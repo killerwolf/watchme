@@ -9,7 +9,7 @@ import {
   quit,
   setView,
 } from './api.js';
-import { renderState } from './list.js';
+import { announceNextState, renderState } from './list.js';
 import { loadPreferences, setUpPreferences } from './preferences.js';
 import { showFallbackNotification } from './toast.js';
 
@@ -27,6 +27,7 @@ function activateTab(name) {
     const isActive = tab.dataset.tab === name;
     tab.classList.toggle('is-active', isActive);
     tab.setAttribute('aria-selected', String(isActive));
+    tab.tabIndex = isActive ? 0 : -1;
     document
       .getElementById(tab.getAttribute('aria-controls'))
       .classList.toggle('is-active', isActive);
@@ -37,8 +38,23 @@ function activateTab(name) {
   }
 }
 
-for (const tab of tabs) {
+const TAB_KEYS = {
+  ArrowLeft: (index) => (index + tabs.length - 1) % tabs.length,
+  ArrowRight: (index) => (index + 1) % tabs.length,
+  Home: () => 0,
+  End: () => tabs.length - 1,
+};
+
+for (const [index, tab] of tabs.entries()) {
   tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+  tab.addEventListener('keydown', (event) => {
+    const next = TAB_KEYS[event.key]?.(index);
+    if (next !== undefined) {
+      event.preventDefault();
+      tabs[next].focus();
+      activateTab(tabs[next].dataset.tab);
+    }
+  });
 }
 
 let filterTimer = null;
@@ -50,6 +66,7 @@ filter.addEventListener('input', () => {
 
 function applyFilter() {
   filterClear.hidden = filter.value === '';
+  announceNextState();
   refresh();
 }
 
@@ -74,6 +91,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 filterClear.addEventListener('click', clearFilter);
+document.getElementById('empty-clear').addEventListener('click', clearFilter);
 document.getElementById('quit-app-button').addEventListener('click', quit);
 setUpPreferences();
 
