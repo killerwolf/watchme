@@ -13,7 +13,7 @@ use crate::core::process::SystemProcesses;
 use crate::core::view::View;
 use crate::core::watcher::Watched;
 use crate::ipc;
-use crate::shell::{activity, login, notify, panel, sound, tray};
+use crate::shell::{activity, instance, login, notify, panel, sound, tray};
 
 struct AppHost {
     app: AppHandle,
@@ -84,6 +84,13 @@ pub fn run_then(started: impl FnOnce(&AppHandle) + Send + 'static) {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             let app = app.handle();
+            let Some(lock) = instance::lock(&app.path().app_config_dir()?) else {
+                eprintln!("WatchMe is already running.");
+                // Before anything is shown or touched, the login item included.
+                std::process::exit(0);
+            };
+            app.manage(lock);
+
             notify::start(app);
             let engine = Engine::start(
                 Box::new(SystemProcesses),
@@ -93,7 +100,15 @@ pub fn run_then(started: impl FnOnce(&AppHandle) + Send + 'static) {
             app.manage(ipc::Saving::default());
 
             let loaded = prefs::load(&preference_candidates(app)?);
-            login::apply(app, loaded.preferences.auto_launch);
+            let login_item_set =
+                !loaded.login_item_known || login::apply(app, loaded.preferences.auto_launch);
+            engine.set_startup_notice(if loaded.unreadable {
+                Some(labels::PREFERENCES_RESET)
+            } else if !login_item_set {
+                Some(labels::LOGIN_ITEM_FAILED_AT_LAUNCH)
+            } else {
+                None
+            });
             engine.set_preferences(loaded.preferences);
 
             tray::build(app)?;

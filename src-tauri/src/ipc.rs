@@ -89,6 +89,7 @@ pub async fn save_preferences(
     let auto_launch = preferences.auto_launch;
     engine.set_preferences(preferences);
     if login::apply(&app, auto_launch) {
+        engine.set_startup_notice(None);
         return Ok(SaveOutcome::Saved);
     }
     notify::send(
