@@ -25,14 +25,31 @@ impl Rect {
         self.x + self.width / 2.0
     }
 
-    pub fn contains_center_of(self, other: Self) -> bool {
-        let (x, y) = (other.center_x(), other.y + other.height / 2.0);
+    fn contains_center_of(self, other: Self) -> bool {
+        self.contains((other.center_x(), other.y + other.height / 2.0))
+    }
+
+    fn contains(self, (x, y): (f64, f64)) -> bool {
         x >= self.x && x < self.x + self.width && y >= self.y && y < self.y + self.height
     }
 }
 
 const GAP: f64 = 5.0;
 const MARGIN: f64 = 8.0;
+
+/// The icon and the screen it is on, among the icon as each screen would place
+/// it. Screens of different scales can both claim it; the pointer that clicked
+/// it settles that.
+pub fn screen_of(candidates: &[(Rect, Rect)], pointer: Option<(f64, f64)>) -> Option<(Rect, Rect)> {
+    let mut claims = candidates
+        .iter()
+        .filter(|(icon, screen)| screen.contains_center_of(*icon));
+    let first = claims.clone().next();
+    claims
+        .find(|(_, screen)| pointer.is_some_and(|pointer| screen.contains(pointer)))
+        .or(first)
+        .copied()
+}
 
 /// Centered under the icon, kept inside the screen that icon is on.
 pub fn position(icon: Rect, screen: Rect, width: f64) -> (f64, f64) {
@@ -112,9 +129,31 @@ mod tests {
             height: 1080.0,
             ..SCREEN
         };
-        assert!(left.contains_center_of(icon(-100.0)));
-        assert!(!SCREEN.contains_center_of(icon(-100.0)));
+        let candidates = [(icon(-100.0), SCREEN), (icon(-100.0), left)];
+        assert_eq!(screen_of(&candidates, None), Some(candidates[1]));
+        assert_eq!(screen_of(&candidates[..1], None), None);
         assert_eq!(position(icon(-100.0), left, 460.0).0, -468.0);
+    }
+
+    /// The icon is at 2670 points on a 1x screen right of a 2x one, where the
+    /// same pixels would be at 1335.
+    #[test]
+    fn the_pointer_settles_between_screens_of_different_scales() {
+        let right = Rect {
+            x: 1440.0,
+            width: 1920.0,
+            ..SCREEN
+        };
+        let candidates = [(icon(1335.0), SCREEN), (icon(2670.0), right)];
+        assert_eq!(
+            screen_of(&candidates, Some((2680.0, 10.0))),
+            Some(candidates[1])
+        );
+        assert_eq!(
+            screen_of(&candidates, Some((1340.0, 10.0))),
+            Some(candidates[0])
+        );
+        assert_eq!(screen_of(&candidates, None), Some(candidates[0]));
     }
 
     #[test]
