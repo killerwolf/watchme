@@ -13,7 +13,7 @@ pub const LOGIN_ITEM_FAILED_AT_LAUNCH: &str =
 pub const PREFERENCES_RESET: &str =
     "Preferences could not be read. The file was kept as preferences.json.bak.";
 pub const LIST_FAILED: &str = "The process list could not be read.";
-pub const NOTIFICATION_FAILED: &str = "The notification could not be shown.";
+pub const NOTIFICATION_FAILED: &str = "The last notification may not have been shown.";
 pub const EXPRESSION_TOO_SLOW: &str =
     "The expression in Preferences takes too long, so it is ignored.";
 

@@ -41,7 +41,7 @@ pub fn start(app: &AppHandle) {
         for message in messages {
             let sent = deliver(&app, &message);
             if let Err(error) = &sent {
-                eprintln!("WatchMe: a notification could not be shown: {error}");
+                eprintln!("WatchMe: a notification may not have been shown: {error}");
                 let _ = app.emit_to(
                     panel::LABEL,
                     "toast",
