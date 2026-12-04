@@ -36,7 +36,7 @@ watchme/
 ├── src-tauri/examples/   # smoke.rs: the real app in a temporary home
 ├── ui/                   # The page: static HTML, CSS and modules, no build step
 ├── assets/              # App icons and build resources
-├── misc/                # Logo, demo GIF, notification sound, tray icon
+├── misc/                # Logo, notification sound, tray icon
 ├── site/                # Landing page published to h4md1.fr/watchme/
 ├── tools/               # Asset generation, fixtures, no-network check
 ├── test/                # JavaScript tests and recorded fixtures

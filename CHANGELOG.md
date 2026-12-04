@@ -33,6 +33,8 @@ and the project adheres to [semantic versioning](https://semver.org/).
 
 ### Fixed
 
+- **The notification in the panel stands out in dark mode**: it has a lighter fill and an
+  edge, so it no longer disappears into the dark panel.
 - **No end is announced for a process that is still running** because macOS could not
   read it for an instant.
 - Preferences are written in one go, so an interrupted save cannot damage them, and an
