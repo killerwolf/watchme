@@ -1,6 +1,6 @@
 [package]
 name = "watchme"
-version = "0.12.0"
+version = "0.13.0"
 description = "A menu-bar process watcher"
 authors = ["@killerwolf"]
 edition = "2021"
@@ -13,13 +13,27 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
+icu_collator = { version = "2", default-features = false, features = ["compiled_data"] }
+regress = { version = "0.12", features = ["utf16"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = "0.39"
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-autostart = "2"
-tauri-plugin-notification = "2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"
+mac-notification-sys = "0.6"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSColor", "NSResponder", "NSSound", "NSView", "NSWindow", "objc2-quartz-core"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSObjCRuntime", "NSProcessInfo", "NSString"] }
+objc2-quartz-core = { version = "0.3", default-features = false, features = ["std", "CALayer", "objc2-core-foundation"] }
 
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true
