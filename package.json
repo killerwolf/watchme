@@ -1,6 +1,6 @@
 {
   "name": "watchme",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "macOS menu bar app that watches running processes and notifies you when one ends.",
   "type": "module",
   "homepage": "https://h4md1.fr/watchme/",

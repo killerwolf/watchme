@@ -1,6 +1,6 @@
 [package]
 name = "watchme"
-version = "0.12.0"
+version = "0.13.0"
 description = "A menu-bar process watcher"
 authors = ["@killerwolf"]
 edition = "2021"
